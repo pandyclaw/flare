@@ -282,40 +282,45 @@ function MarketCard({ company, buyer, price, year }: { company: string; buyer: s
   )
 }
 
+const TERMINAL_LINES = [
+  '$ flare generate --type aws_credentials --context "prod-s3-backup"',
+  '  [+] Generated AWS credential honeytoken (FLR-A8C4E2F19B03)',
+  '  [+] Fingerprint embedded in key ID prefix: AKIA7FLR...',
+  '  [+] Canary callback configured: /api/canary?f=A8C4E2F19B03',
+  '',
+  '$ flare deploy --target s3://corp-backups-prod/config/',
+  '  [+] Deployed to s3://corp-backups-prod/config/.aws/credentials',
+  '  [+] Status: ACTIVE | Monitoring for access events...',
+  '',
+  '$ flare monitor --live',
+  '  09:14:32 [CRITICAL] CRED_USE  185.220.101.42  Moscow     AWS STS AssumeRole attempted',
+  '  09:14:33 [HIGH    ] EXFIL     185.220.101.42  Moscow     Credential forwarded to C2 server',
+  '  09:14:35 [CRITICAL] LATERAL   185.220.101.78  St Pete    Credential reuse on internal host',
+  '',
+  '  [!] Attribution match: PHANTOM BEAR (87% confidence)',
+  '  [!] Infrastructure: 185.220.101.0/24 (3 IPs linked)',
+  '  [!] TTPs: T1078 Valid Accounts, T1552 Unsecured Credentials',
+]
+
+function termLineColor(line: string): string {
+  if (line.startsWith('$')) return 'var(--text-primary)'
+  if (line.includes('[CRITICAL]')) return 'var(--red)'
+  if (line.includes('[HIGH')) return '#f97316'
+  if (line.includes('[!]')) return 'var(--amber)'
+  if (line.startsWith('  [+]')) return 'var(--green)'
+  return 'var(--text-dim)'
+}
+
 function TerminalShowcase() {
-  const [lines, setLines] = useState<string[]>([])
-  const allLines = [
-    '$ flare generate --type aws_credentials --context "prod-s3-backup"',
-    '  [+] Generated AWS credential honeytoken (FLR-A8C4E2F19B03)',
-    '  [+] Fingerprint embedded in key ID prefix: AKIA7FLR...',
-    '  [+] Canary callback configured: /api/canary?f=A8C4E2F19B03',
-    '',
-    '$ flare deploy --target s3://corp-backups-prod/config/',
-    '  [+] Deployed to s3://corp-backups-prod/config/.aws/credentials',
-    '  [+] Status: ACTIVE | Monitoring for access events...',
-    '',
-    '$ flare monitor --live',
-    '  09:14:32 [CRITICAL] CRED_USE  185.220.101.42  Moscow     AWS STS AssumeRole attempted',
-    '  09:14:33 [HIGH    ] EXFIL     185.220.101.42  Moscow     Credential forwarded to C2 server',
-    '  09:14:35 [CRITICAL] LATERAL   185.220.101.78  St Pete    Credential reuse on internal host',
-    '',
-    '  [!] Attribution match: PHANTOM BEAR (87% confidence)',
-    '  [!] Infrastructure: 185.220.101.0/24 (3 IPs linked)',
-    '  [!] TTPs: T1078 Valid Accounts, T1552 Unsecured Credentials',
-  ]
+  const [count, setCount] = useState(0)
 
   useEffect(() => {
-    let i = 0
-    const interval = setInterval(() => {
-      if (i < allLines.length) {
-        setLines(prev => [...prev, allLines[i]])
-        i++
-      } else {
-        clearInterval(interval)
-      }
-    }, 200)
-    return () => clearInterval(interval)
-  }, [])
+    if (count >= TERMINAL_LINES.length) return
+    const timer = setTimeout(() => setCount(c => c + 1), 200)
+    return () => clearTimeout(timer)
+  }, [count])
+
+  const visible = TERMINAL_LINES.slice(0, count)
 
   return (
     <div className="terminal-bg overflow-hidden glow-green" style={{ boxShadow: '0 0 60px rgba(16,185,129,0.08)' }}>
@@ -328,20 +333,13 @@ function TerminalShowcase() {
         <span className="mono text-xs ml-2" style={{ color: 'var(--text-dim)' }}>flare — demo</span>
       </div>
       <div className="p-5 h-[380px] overflow-hidden">
-        {lines.map((line, i) => (
+        {visible.map((line, i) => (
           <div key={i} className="mono text-[12px] leading-relaxed animate-fade-in"
-               style={{
-                 color: line.startsWith('$') ? 'var(--text-primary)'
-                   : line.includes('[CRITICAL]') ? 'var(--red)'
-                   : line.includes('[HIGH') ? '#f97316'
-                   : line.includes('[!]') ? 'var(--amber)'
-                   : line.startsWith('  [+]') ? 'var(--green)'
-                   : 'var(--text-dim)',
-               }}>
+               style={{ color: termLineColor(line) }}>
             {line || '\u00A0'}
           </div>
         ))}
-        {lines.length < allLines.length && (
+        {count < TERMINAL_LINES.length && (
           <span className="inline-block w-2 h-4 ml-1 animate-pulse" style={{ background: 'var(--green)' }} />
         )}
       </div>
