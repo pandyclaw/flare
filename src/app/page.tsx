@@ -1,334 +1,363 @@
 'use client'
 
-import { useState, useEffect } from 'react'
-import { honeytokens, alerts, threatActors, getStats, timeAgo, severityColor, severityBg, actionLabel, statusColor, attackerLocations } from '@/lib/data'
-import type { AlertEvent } from '@/lib/types'
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
 
-export default function Dashboard() {
-  const stats = getStats()
-  const [visibleAlerts, setVisibleAlerts] = useState<AlertEvent[]>([])
-  const [tick, setTick] = useState(0)
-
-  // Simulate real-time alert feed
-  useEffect(() => {
-    const batch = alerts.slice(0, 8)
-    setVisibleAlerts(batch)
-    const interval = setInterval(() => {
-      setTick(t => t + 1)
-    }, 4000)
-    return () => clearInterval(interval)
-  }, [])
-
-  useEffect(() => {
-    if (tick > 0 && tick <= alerts.length - 8) {
-      setVisibleAlerts(prev => {
-        const next = alerts[7 + tick]
-        if (!next) return prev
-        return [{ ...next, timestamp: new Date().toISOString(), id: `live-${tick}` }, ...prev.slice(0, 11)]
-      })
-    }
-  }, [tick])
-
+export default function LandingPage() {
   return (
-    <div className="p-6 space-y-6 grid-bg min-h-full">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>
-            Command Center
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background effects */}
+      <div className="fixed inset-0 grid-bg pointer-events-none" />
+      <GlowOrbs />
+
+      {/* Nav */}
+      <nav className="relative z-10 flex items-center justify-between px-8 py-5 max-w-7xl mx-auto">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl flex items-center justify-center glow-green"
+               style={{ background: 'var(--green-dim)' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <span className="text-lg font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Flare</span>
+        </div>
+        <div className="flex items-center gap-6">
+          <a href="#how" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>How It Works</a>
+          <a href="#features" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Features</a>
+          <a href="#market" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Market</a>
+          <Link href="/dashboard"
+            className="px-4 py-2 rounded-lg mono text-sm font-medium transition-all hover:scale-105"
+            style={{ background: 'var(--green)', color: '#000' }}>
+            Launch Demo
+          </Link>
+        </div>
+      </nav>
+
+      {/* Hero */}
+      <section className="relative z-10 max-w-7xl mx-auto px-8 pt-20 pb-32">
+        <div className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full mb-6 animate-float-in"
+               style={{ background: 'var(--green-dim)', border: '1px solid rgba(16,185,129,0.3)' }}>
+            <div className="w-2 h-2 rounded-full animate-pulse-glow" style={{ background: 'var(--green)' }} />
+            <span className="mono text-xs font-medium" style={{ color: 'var(--green)' }}>AI-POWERED CYBER DECEPTION</span>
+          </div>
+
+          <h1 className="text-5xl sm:text-6xl font-bold leading-[1.1] tracking-tight animate-float-in" style={{ animationDelay: '0.1s' }}>
+            We don&apos;t stop attacks.{' '}
+            <span style={{ color: 'var(--green)' }}>We make them attack the wrong thing.</span>
           </h1>
-          <p className="mono text-sm mt-1" style={{ color: 'var(--text-dim)' }}>
-            {honeytokens.length} honeytokens deployed &middot; {threatActors.filter(a => a.status === 'active').length} active threat actors tracked
+
+          <p className="text-xl mt-6 leading-relaxed animate-float-in" style={{ color: 'var(--text-secondary)', animationDelay: '0.2s' }}>
+            Flare generates millions of AI-crafted false credentials, documents, and data points—indistinguishable from real assets.
+            When attackers take the bait, we trace their infrastructure and attribute the threat actor. Every breach becomes a sensor.
+          </p>
+
+          <div className="flex items-center gap-4 mt-10 animate-float-in" style={{ animationDelay: '0.3s' }}>
+            <Link href="/dashboard"
+              className="px-6 py-3 rounded-xl mono text-sm font-semibold transition-all hover:scale-105 active:scale-95 glow-green"
+              style={{ background: 'var(--green)', color: '#000' }}>
+              Enter Command Center
+            </Link>
+            <a href="#how"
+              className="px-6 py-3 rounded-xl mono text-sm font-medium transition-all hover:scale-105"
+              style={{ border: '1px solid var(--border-bright)', color: 'var(--text-secondary)' }}>
+              See How It Works
+            </a>
+          </div>
+        </div>
+
+        {/* Floating stats */}
+        <div className="absolute right-8 top-28 hidden lg:flex flex-col gap-4 w-64 animate-float-in" style={{ animationDelay: '0.4s' }}>
+          <FloatStat label="Honeytokens Deployed" value="24" color="var(--green)" />
+          <FloatStat label="Threat Actors Traced" value="6" color="var(--red)" />
+          <FloatStat label="Attack Events (7d)" value="80" color="var(--cyan)" />
+          <FloatStat label="Coverage Score" value="78%" color="var(--violet)" />
+        </div>
+      </section>
+
+      {/* Terminal showcase */}
+      <section className="relative z-10 max-w-5xl mx-auto px-8 -mt-8 mb-32">
+        <TerminalShowcase />
+      </section>
+
+      {/* How it works */}
+      <section id="how" className="relative z-10 max-w-7xl mx-auto px-8 py-24">
+        <div className="text-center mb-16">
+          <span className="mono text-xs tracking-widest" style={{ color: 'var(--green)' }}>HOW IT WORKS</span>
+          <h2 className="text-3xl font-bold mt-3 tracking-tight">Four steps. Zero trust required.</h2>
+          <p className="mt-3 max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            Flare turns your attack surface into an intelligence-gathering network.
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg" style={{ background: 'var(--green-dim)', border: '1px solid rgba(16,185,129,0.3)' }}>
-            <div className="w-2 h-2 rounded-full animate-pulse-glow" style={{ background: 'var(--green)' }} />
-            <span className="mono text-xs font-medium" style={{ color: 'var(--green)' }}>SYSTEM ACTIVE</span>
-          </div>
-        </div>
-      </div>
 
-      {/* Stats Row */}
-      <div className="grid grid-cols-5 gap-4">
-        <StatCard label="Deployed" value={stats.totalTokens} sub={`${stats.activeTokens} active`} color="var(--green)" icon="🛡" />
-        <StatCard label="Triggered Today" value={stats.triggeredToday} sub={`${stats.triggeredTokens} total triggered`} color="var(--red)" icon="🎯" />
-        <StatCard label="Threat Actors" value={stats.actorsIdentified} sub={`${stats.actorsActive} active`} color="var(--amber)" icon="👤" />
-        <StatCard label="Alerts (7d)" value={alerts.length} sub="across all tokens" color="var(--cyan)" icon="⚡" />
-        <StatCard label="Coverage Score" value={`${stats.coverageScore}%`} sub="attack surface" color="var(--violet)" icon="📊" />
-      </div>
-
-      {/* Main Grid: Map + Alert Feed */}
-      <div className="grid grid-cols-3 gap-4" style={{ minHeight: 420 }}>
-        {/* Attack Map */}
-        <div className="col-span-2 card p-5 relative overflow-hidden">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold tracking-wide" style={{ color: 'var(--text-secondary)' }}>
-              GLOBAL THREAT MAP
-            </h2>
-            <span className="mono text-xs px-2 py-0.5 rounded" style={{ color: 'var(--red)', background: 'var(--red-dim)' }}>
-              LIVE
-            </span>
-          </div>
-          <ThreatMap />
+        <div className="grid grid-cols-4 gap-6">
+          <StepCard step="01" title="Generate" desc="AI creates contextually authentic false credentials, documents, API keys, and data—indistinguishable from your real assets." icon="🧬" color="var(--green)" />
+          <StepCard step="02" title="Deploy" desc="Scatter honeytokens across your attack surface: S3 buckets, repos, wikis, .env files, Docker images, shared drives." icon="🎯" color="var(--cyan)" />
+          <StepCard step="03" title="Detect" desc="Every honeytoken is uniquely fingerprinted. When accessed, copied, or used, the system captures everything about the accessor." icon="⚡" color="var(--amber)" />
+          <StepCard step="04" title="Attribute" desc="Trace false data through attacker infrastructure. Build threat actor profiles with IPs, TTPs, confidence scores, and timelines." icon="🔍" color="var(--red)" />
         </div>
 
-        {/* Alert Feed */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-semibold tracking-wide" style={{ color: 'var(--text-secondary)' }}>
-              LIVE ALERTS
-            </h2>
-            <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>{visibleAlerts.length} events</span>
-          </div>
-          <div className="flex-1 overflow-y-auto space-y-2 pr-1" style={{ maxHeight: 360 }}>
-            {visibleAlerts.map((alert, i) => (
-              <AlertRow key={alert.id} alert={alert} isNew={i === 0 && tick > 0} />
-            ))}
-          </div>
+        {/* Flow arrow */}
+        <div className="flex items-center justify-center gap-2 mt-8">
+          {['Generate', '', 'Deploy', '', 'Detect', '', 'Attribute'].map((label, i) =>
+            label ? (
+              <span key={i} className="mono text-xs px-3 py-1 rounded-lg" style={{ background: 'var(--bg-card)', color: 'var(--text-secondary)' }}>{label}</span>
+            ) : (
+              <svg key={i} width="20" height="12" viewBox="0 0 20 12" fill="none" stroke="var(--green)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M1 6h18m-4-4l4 4-4 4" />
+              </svg>
+            )
+          )}
         </div>
-      </div>
+      </section>
 
-      {/* Bottom Row: Top Actors + Token Distribution */}
-      <div className="grid grid-cols-2 gap-4">
-        {/* Threat Actors */}
-        <div className="card p-5">
-          <h2 className="text-sm font-semibold tracking-wide mb-4" style={{ color: 'var(--text-secondary)' }}>
-            THREAT ACTORS
-          </h2>
-          <div className="space-y-3">
-            {threatActors.sort((a, b) => b.riskScore - a.riskScore).slice(0, 5).map(actor => (
-              <div key={actor.id} className="flex items-center gap-3 p-3 rounded-lg transition-colors"
-                   style={{ background: 'var(--bg-surface)' }}>
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center mono text-xs font-bold"
-                     style={{ background: actor.riskScore >= 90 ? 'var(--red-dim)' : actor.riskScore >= 70 ? 'var(--amber-dim)' : 'var(--cyan-dim)',
-                              color: actor.riskScore >= 90 ? 'var(--red)' : actor.riskScore >= 70 ? 'var(--amber)' : 'var(--cyan)' }}>
-                  {actor.riskScore}
+      {/* Features */}
+      <section id="features" className="relative z-10 max-w-7xl mx-auto px-8 py-24">
+        <div className="text-center mb-16">
+          <span className="mono text-xs tracking-widest" style={{ color: 'var(--cyan)' }}>PLATFORM</span>
+          <h2 className="text-3xl font-bold mt-3 tracking-tight">Built for the AI vs. AI era</h2>
+          <p className="mt-3 max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            Existing deception is static honeypots. Flare is AI-generated offensive intelligence at scale.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-3 gap-6">
+          <FeatureCard title="8 Token Types" desc="AWS creds, API keys, DB connections, SSH keys, internal docs, source code, email creds, crypto seeds—each AI-generated to match your environment." icon="🔑" />
+          <FeatureCard title="MITRE ATT&CK Mapping" desc="Automatically classify threat actor TTPs against the MITRE framework. Build intelligence-grade profiles from deception triggers alone." icon="🗺" />
+          <FeatureCard title="Real-Time Attribution" desc="Every trigger is analyzed for infrastructure overlap, behavioral patterns, and temporal correlation to cluster activity into named threat actors." icon="👤" />
+          <FeatureCard title="Canary Callbacks" desc="Honeytokens phone home via invisible pixels, fake auth endpoints, and beacon URLs. Attackers never know they've been made." icon="📡" />
+          <FeatureCard title="Scale to Millions" desc="Not 10 honeypots—millions of data points. Flood the attack surface so statistical likelihood of an attacker finding real data drops to near zero." icon="📈" />
+          <FeatureCard title="AI-to-AI Deception" desc="Specifically engineered to fool automated reconnaissance, LLM-powered scraping, and AI agent attacks. The deception evolves as attackers do." icon="🤖" />
+        </div>
+      </section>
+
+      {/* Comparison */}
+      <section className="relative z-10 max-w-5xl mx-auto px-8 py-24">
+        <div className="card p-8">
+          <h3 className="text-xl font-bold mb-6 text-center tracking-tight">Traditional Defense vs. Flare</h3>
+          <div className="grid grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <span className="mono text-xs block pb-2" style={{ color: 'var(--red)', borderBottom: '1px solid var(--border-dim)' }}>TRADITIONAL APPROACH</span>
+              {['Place a few static honeypots', 'Wait for attackers to find them', 'Generic fake credentials attackers recognize', 'Alert-only — no intelligence', 'Defensive posture'].map(item => (
+                <div key={item} className="flex items-center gap-3 text-sm" style={{ color: 'var(--text-dim)' }}>
+                  <span style={{ color: 'var(--red)' }}>✕</span> {item}
                 </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium text-sm" style={{ color: 'var(--text-primary)' }}>{actor.alias}</span>
-                    <span className="mono text-[10px] px-1.5 py-0.5 rounded" style={{ color: statusColor(actor.status), background: actor.status === 'active' ? 'var(--green-dim)' : 'rgba(100,116,139,0.15)' }}>
-                      {actor.status.toUpperCase()}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-3 mt-0.5">
-                    <span className="mono text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                      {actor.triggerCount} triggers
-                    </span>
-                    <span className="mono text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                      {actor.confidence}% conf
-                    </span>
-                    <span className="mono text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                      {actor.infrastructure.length} IPs
-                    </span>
-                  </div>
-                </div>
-                <span className="mono text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                  {timeAgo(actor.lastSeen)}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Token Coverage */}
-        <div className="card p-5">
-          <h2 className="text-sm font-semibold tracking-wide mb-4" style={{ color: 'var(--text-secondary)' }}>
-            DECEPTION COVERAGE
-          </h2>
-          <div className="space-y-3">
-            {Object.entries(stats.tokensPerType).map(([type, count]) => {
-              const triggered = honeytokens.filter(h => h.type === type && h.status === 'triggered').length
-              const pct = Math.round((count / stats.totalTokens) * 100)
-              const labels: Record<string, string> = {
-                aws_credentials: 'AWS Credentials', api_key: 'API Keys', database_connection: 'Database Conns',
-                ssh_key: 'SSH Keys', internal_document: 'Internal Docs', source_code: 'Source Code',
-                email_credentials: 'Email Creds', crypto_seed: 'Crypto Seeds'
-              }
-              return (
-                <div key={type}>
-                  <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-sm" style={{ color: 'var(--text-primary)' }}>{labels[type] || type}</span>
-                    <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>
-                      {count} deployed &middot; {triggered} triggered
-                    </span>
-                  </div>
-                  <div className="h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--bg-surface)' }}>
-                    <div className="h-full rounded-full transition-all duration-700"
-                         style={{ width: `${pct}%`, background: triggered > 0 ? 'var(--red)' : 'var(--green)', opacity: 0.7 }} />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-
-          {/* Summary */}
-          <div className="mt-5 p-3 rounded-lg flex items-center justify-between" style={{ background: 'var(--bg-surface)' }}>
-            <div>
-              <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>Attack Surface Coverage</span>
-              <p className="mono text-xs mt-0.5" style={{ color: 'var(--text-dim)' }}>7 deployment targets active</p>
+              ))}
             </div>
-            <div className="text-2xl font-bold mono" style={{ color: 'var(--green)' }}>{stats.coverageScore}%</div>
+            <div className="space-y-4">
+              <span className="mono text-xs block pb-2" style={{ color: 'var(--green)', borderBottom: '1px solid var(--border-dim)' }}>FLARE</span>
+              {['AI generates millions of contextual decoys', 'Proactively inject into attacker recon pipelines', 'Indistinguishable from real data', 'Full attribution with infrastructure tracing', 'Offensive intelligence — every breach is a sensor'].map(item => (
+                <div key={item} className="flex items-center gap-3 text-sm" style={{ color: 'var(--text-primary)' }}>
+                  <span style={{ color: 'var(--green)' }}>✓</span> {item}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-    </div>
-  )
-}
+      </section>
 
-// ── Stat Card ────────────────────────────────────────────────────
-
-function StatCard({ label, value, sub, color, icon }: { label: string; value: number | string; sub: string; color: string; icon: string }) {
-  return (
-    <div className="card p-4 animate-float-in">
-      <div className="flex items-center justify-between mb-2">
-        <span className="text-xs font-medium tracking-wide uppercase" style={{ color: 'var(--text-dim)' }}>{label}</span>
-        <span className="text-lg">{icon}</span>
-      </div>
-      <div className="text-3xl font-bold mono" style={{ color }}>{value}</div>
-      <span className="mono text-xs mt-1 block" style={{ color: 'var(--text-dim)' }}>{sub}</span>
-    </div>
-  )
-}
-
-// ── Alert Row ────────────────────────────────────────────────────
-
-function AlertRow({ alert, isNew }: { alert: AlertEvent; isNew: boolean }) {
-  return (
-    <div className={`p-2.5 rounded-lg transition-all ${isNew ? 'animate-fade-in' : ''}`}
-         style={{ background: 'var(--bg-surface)', borderLeft: `3px solid ${severityColor(alert.severity)}` }}>
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="mono text-[10px] px-1.5 py-0.5 rounded font-semibold"
-                style={{ color: severityColor(alert.severity), background: severityBg(alert.severity) }}>
-            {alert.severity.toUpperCase()}
-          </span>
-          <span className="mono text-[10px] px-1.5 py-0.5 rounded"
-                style={{ color: 'var(--violet)', background: 'var(--violet-dim)' }}>
-            {actionLabel(alert.action)}
-          </span>
+      {/* Market */}
+      <section id="market" className="relative z-10 max-w-7xl mx-auto px-8 py-24">
+        <div className="text-center mb-16">
+          <span className="mono text-xs tracking-widest" style={{ color: 'var(--amber)' }}>MARKET OPPORTUNITY</span>
+          <h2 className="text-3xl font-bold mt-3 tracking-tight">$2.7B market. Zero independent leaders.</h2>
+          <p className="mt-3 max-w-xl mx-auto" style={{ color: 'var(--text-secondary)' }}>
+            All three major players were acquired. The market is growing 12-14% CAGR with no AI-native independent.
+          </p>
         </div>
-        <span className="mono text-[10px]" style={{ color: 'var(--text-dim)' }}>{timeAgo(alert.timestamp)}</span>
+
+        <div className="grid grid-cols-3 gap-6 mb-10">
+          <MarketCard company="Attivo Networks" buyer="SentinelOne" price="$616M" year="2022" />
+          <MarketCard company="Illusive Networks" buyer="Proofpoint" price="Undisclosed" year="2024" />
+          <MarketCard company="TrapX Security" buyer="Commvault" price="Undisclosed" year="2024" />
+        </div>
+
+        <div className="grid grid-cols-4 gap-4">
+          <div className="card p-5 text-center">
+            <div className="text-3xl font-bold mono" style={{ color: 'var(--green)' }}>$2.7B</div>
+            <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>Market Size (2026)</span>
+          </div>
+          <div className="card p-5 text-center">
+            <div className="text-3xl font-bold mono" style={{ color: 'var(--cyan)' }}>$11B</div>
+            <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>Projected (2033)</span>
+          </div>
+          <div className="card p-5 text-center">
+            <div className="text-3xl font-bold mono" style={{ color: 'var(--amber)' }}>14%</div>
+            <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>CAGR</span>
+          </div>
+          <div className="card p-5 text-center">
+            <div className="text-3xl font-bold mono" style={{ color: 'var(--red)' }}>0</div>
+            <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>AI-Native Independents</span>
+          </div>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="relative z-10 max-w-3xl mx-auto px-8 py-24 text-center">
+        <h2 className="text-4xl font-bold tracking-tight">
+          Ready to turn every breach into a <span style={{ color: 'var(--green)' }}>sensor</span>?
+        </h2>
+        <p className="mt-4 text-lg" style={{ color: 'var(--text-secondary)' }}>
+          Explore the live demo — 24 honeytokens deployed, 6 threat actors tracked, real-time monitoring.
+        </p>
+        <Link href="/dashboard"
+          className="inline-block mt-8 px-8 py-4 rounded-xl mono text-base font-semibold transition-all hover:scale-105 active:scale-95 glow-green"
+          style={{ background: 'var(--green)', color: '#000' }}>
+          Enter Command Center
+        </Link>
+      </section>
+
+      {/* Footer */}
+      <footer className="relative z-10 border-t px-8 py-6" style={{ borderColor: 'var(--border-dim)' }}>
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+            <span className="text-sm font-medium" style={{ color: 'var(--text-secondary)' }}>Flare</span>
+          </div>
+          <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>AI Cyber Deception Platform</span>
+        </div>
+      </footer>
+    </div>
+  )
+}
+
+// ── Components ───────────────────────────────────────────────────
+
+function FloatStat({ label, value, color }: { label: string; value: string; color: string }) {
+  return (
+    <div className="card p-3 flex items-center gap-3">
+      <div className="text-2xl font-bold mono" style={{ color }}>{value}</div>
+      <span className="mono text-[11px]" style={{ color: 'var(--text-dim)' }}>{label}</span>
+    </div>
+  )
+}
+
+function StepCard({ step, title, desc, icon, color }: { step: string; title: string; desc: string; icon: string; color: string }) {
+  return (
+    <div className="card p-6 group">
+      <div className="flex items-center gap-3 mb-4">
+        <span className="text-2xl">{icon}</span>
+        <span className="mono text-xs font-bold" style={{ color }}>{step}</span>
       </div>
-      <p className="text-xs mt-1.5 truncate" style={{ color: 'var(--text-primary)' }}>{alert.honeytokenLabel}</p>
-      <div className="flex items-center gap-2 mt-1">
-        <span className="mono text-[10px]" style={{ color: 'var(--text-dim)' }}>{alert.sourceIp}</span>
-        <span className="text-[10px]" style={{ color: 'var(--text-dim)' }}>&middot;</span>
-        <span className="text-[10px]" style={{ color: 'var(--text-dim)' }}>{alert.location.city}, {alert.location.country}</span>
+      <h3 className="text-lg font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+      <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{desc}</p>
+    </div>
+  )
+}
+
+function FeatureCard({ title, desc, icon }: { title: string; desc: string; icon: string }) {
+  return (
+    <div className="card p-6">
+      <span className="text-2xl block mb-3">{icon}</span>
+      <h3 className="text-base font-semibold mb-2" style={{ color: 'var(--text-primary)' }}>{title}</h3>
+      <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>{desc}</p>
+    </div>
+  )
+}
+
+function MarketCard({ company, buyer, price, year }: { company: string; buyer: string; price: string; year: string }) {
+  return (
+    <div className="card p-5">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{company}</span>
+        <span className="mono text-xs px-2 py-0.5 rounded" style={{ background: 'var(--red-dim)', color: 'var(--red)' }}>ACQUIRED</span>
+      </div>
+      <div className="space-y-1 text-sm">
+        <div className="flex justify-between">
+          <span style={{ color: 'var(--text-dim)' }}>Buyer</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{buyer}</span>
+        </div>
+        <div className="flex justify-between">
+          <span style={{ color: 'var(--text-dim)' }}>Price</span>
+          <span className="mono" style={{ color: 'var(--green)' }}>{price}</span>
+        </div>
+        <div className="flex justify-between">
+          <span style={{ color: 'var(--text-dim)' }}>Year</span>
+          <span style={{ color: 'var(--text-secondary)' }}>{year}</span>
+        </div>
       </div>
     </div>
   )
 }
 
-// ── Threat Map (SVG) ─────────────────────────────────────────────
-
-function ThreatMap() {
-  const [activeDots, setActiveDots] = useState<number[]>([])
+function TerminalShowcase() {
+  const [lines, setLines] = useState<string[]>([])
+  const allLines = [
+    '$ flare generate --type aws_credentials --context "prod-s3-backup"',
+    '  [+] Generated AWS credential honeytoken (FLR-A8C4E2F19B03)',
+    '  [+] Fingerprint embedded in key ID prefix: AKIA7FLR...',
+    '  [+] Canary callback configured: /api/canary?f=A8C4E2F19B03',
+    '',
+    '$ flare deploy --target s3://corp-backups-prod/config/',
+    '  [+] Deployed to s3://corp-backups-prod/config/.aws/credentials',
+    '  [+] Status: ACTIVE | Monitoring for access events...',
+    '',
+    '$ flare monitor --live',
+    '  09:14:32 [CRITICAL] CRED_USE  185.220.101.42  Moscow     AWS STS AssumeRole attempted',
+    '  09:14:33 [HIGH    ] EXFIL     185.220.101.42  Moscow     Credential forwarded to C2 server',
+    '  09:14:35 [CRITICAL] LATERAL   185.220.101.78  St Pete    Credential reuse on internal host',
+    '',
+    '  [!] Attribution match: PHANTOM BEAR (87% confidence)',
+    '  [!] Infrastructure: 185.220.101.0/24 (3 IPs linked)',
+    '  [!] TTPs: T1078 Valid Accounts, T1552 Unsecured Credentials',
+  ]
 
   useEffect(() => {
-    const animate = () => {
-      const count = 3 + Math.floor(Math.random() * 4)
-      const indices = Array.from({ length: count }, () => Math.floor(Math.random() * attackerLocations.length))
-      setActiveDots(indices)
-    }
-    animate()
-    const interval = setInterval(animate, 3000)
+    let i = 0
+    const interval = setInterval(() => {
+      if (i < allLines.length) {
+        setLines(prev => [...prev, allLines[i]])
+        i++
+      } else {
+        clearInterval(interval)
+      }
+    }, 200)
     return () => clearInterval(interval)
   }, [])
 
-  // Simple mercator projection
-  const project = (lat: number, lng: number): [number, number] => {
-    const x = ((lng + 180) / 360) * 900
-    const y = ((90 - lat) / 180) * 440
-    return [x, y]
-  }
-
-  // Defender location (US East)
-  const [defX, defY] = project(39.0, -77.0)
-
   return (
-    <svg viewBox="0 0 900 440" className="w-full h-auto" style={{ opacity: 0.95 }}>
-      <defs>
-        <radialGradient id="dot-pulse-red" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--red)" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="var(--red)" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id="dot-pulse-green" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--green)" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="var(--green)" stopOpacity="0" />
-        </radialGradient>
-        <filter id="glow">
-          <feGaussianBlur stdDeviation="3" result="blur" />
-          <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
-        </filter>
-      </defs>
+    <div className="terminal-bg overflow-hidden glow-green" style={{ boxShadow: '0 0 60px rgba(16,185,129,0.08)' }}>
+      <div className="flex items-center gap-2 px-4 py-2.5" style={{ borderBottom: '1px solid var(--border-dim)' }}>
+        <div className="flex gap-1.5">
+          <div className="w-3 h-3 rounded-full" style={{ background: '#ff5f57' }} />
+          <div className="w-3 h-3 rounded-full" style={{ background: '#febc2e' }} />
+          <div className="w-3 h-3 rounded-full" style={{ background: '#28c840' }} />
+        </div>
+        <span className="mono text-xs ml-2" style={{ color: 'var(--text-dim)' }}>flare — demo</span>
+      </div>
+      <div className="p-5 h-[380px] overflow-hidden">
+        {lines.map((line, i) => (
+          <div key={i} className="mono text-[12px] leading-relaxed animate-fade-in"
+               style={{
+                 color: line.startsWith('$') ? 'var(--text-primary)'
+                   : line.includes('[CRITICAL]') ? 'var(--red)'
+                   : line.includes('[HIGH') ? '#f97316'
+                   : line.includes('[!]') ? 'var(--amber)'
+                   : line.startsWith('  [+]') ? 'var(--green)'
+                   : 'var(--text-dim)',
+               }}>
+            {line || '\u00A0'}
+          </div>
+        ))}
+        {lines.length < allLines.length && (
+          <span className="inline-block w-2 h-4 ml-1 animate-pulse" style={{ background: 'var(--green)' }} />
+        )}
+      </div>
+    </div>
+  )
+}
 
-      {/* Grid lines */}
-      {Array.from({ length: 19 }, (_, i) => (
-        <line key={`h${i}`} x1="0" y1={i * 24.4} x2="900" y2={i * 24.4} stroke="rgba(16,185,129,0.04)" strokeWidth="0.5" />
-      ))}
-      {Array.from({ length: 37 }, (_, i) => (
-        <line key={`v${i}`} x1={i * 25} y1="0" x2={i * 25} y2="440" stroke="rgba(16,185,129,0.04)" strokeWidth="0.5" />
-      ))}
-
-      {/* Region labels */}
-      <text x="180" y="140" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">NORTH AMERICA</text>
-      <text x="400" y="150" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">EUROPE</text>
-      <text x="650" y="160" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">ASIA</text>
-      <text x="410" y="280" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">AFRICA</text>
-      <text x="280" y="340" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">S. AMERICA</text>
-      <text x="700" y="330" fill="rgba(16,185,129,0.12)" fontSize="11" fontFamily="var(--font-mono)">OCEANIA</text>
-
-      {/* Attack lines */}
-      {attackerLocations.map((loc, i) => {
-        const [x, y] = project(loc.lat, loc.lng)
-        const isActive = activeDots.includes(i)
-        return (
-          <g key={i}>
-            {isActive && (
-              <line x1={x} y1={y} x2={defX} y2={defY}
-                    stroke="var(--red)" strokeWidth="0.5" strokeDasharray="4 4" opacity={0.4}>
-                <animate attributeName="stroke-dashoffset" from="0" to="-8" dur="1s" repeatCount="indefinite" />
-              </line>
-            )}
-          </g>
-        )
-      })}
-
-      {/* Attacker dots */}
-      {attackerLocations.map((loc, i) => {
-        const [x, y] = project(loc.lat, loc.lng)
-        const isActive = activeDots.includes(i)
-        return (
-          <g key={`dot-${i}`}>
-            {isActive && (
-              <circle cx={x} cy={y} r="20" fill="url(#dot-pulse-red)">
-                <animate attributeName="r" from="8" to="25" dur="2s" repeatCount="indefinite" />
-                <animate attributeName="opacity" from="0.6" to="0" dur="2s" repeatCount="indefinite" />
-              </circle>
-            )}
-            <circle cx={x} cy={y} r={isActive ? 4 : 2.5}
-                    fill={isActive ? 'var(--red)' : 'rgba(239,68,68,0.4)'}
-                    filter={isActive ? 'url(#glow)' : undefined} />
-            {isActive && (
-              <text x={x + 8} y={y - 8} fill="var(--red)" fontSize="8" fontFamily="var(--font-mono)" opacity="0.7">
-                {loc.city}
-              </text>
-            )}
-          </g>
-        )
-      })}
-
-      {/* Defender (green) */}
-      <circle cx={defX} cy={defY} r="30" fill="url(#dot-pulse-green)">
-        <animate attributeName="r" from="15" to="35" dur="3s" repeatCount="indefinite" />
-        <animate attributeName="opacity" from="0.4" to="0" dur="3s" repeatCount="indefinite" />
-      </circle>
-      <circle cx={defX} cy={defY} r="6" fill="var(--green)" filter="url(#glow)" />
-      <text x={defX + 10} y={defY - 10} fill="var(--green)" fontSize="9" fontFamily="var(--font-mono)" fontWeight="600">
-        DEFENDED
-      </text>
-    </svg>
+function GlowOrbs() {
+  return (
+    <div className="fixed inset-0 pointer-events-none overflow-hidden">
+      <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full opacity-[0.04]"
+           style={{ background: 'radial-gradient(circle, var(--green) 0%, transparent 70%)' }} />
+      <div className="absolute top-1/3 -left-40 w-[400px] h-[400px] rounded-full opacity-[0.03]"
+           style={{ background: 'radial-gradient(circle, var(--cyan) 0%, transparent 70%)' }} />
+      <div className="absolute bottom-20 right-1/4 w-[600px] h-[600px] rounded-full opacity-[0.02]"
+           style={{ background: 'radial-gradient(circle, var(--violet) 0%, transparent 70%)' }} />
+    </div>
   )
 }
