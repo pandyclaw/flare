@@ -50,7 +50,7 @@ export default function Dashboard() {
       </div>
 
       {/* Stats Row */}
-      <div className="grid grid-cols-5 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
         <StatCard label="Deployed" value={stats.totalTokens} sub={`${stats.activeTokens} active`} color="var(--green)" icon="🛡" />
         <StatCard label="Triggered Today" value={stats.triggeredToday} sub={`${stats.triggeredTokens} total triggered`} color="var(--red)" icon="🎯" />
         <StatCard label="Threat Actors" value={stats.actorsIdentified} sub={`${stats.actorsActive} active`} color="var(--amber)" icon="👤" />
@@ -97,7 +97,7 @@ export default function Dashboard() {
             THREAT ACTORS
           </h2>
           <div className="space-y-3">
-            {threatActors.sort((a, b) => b.riskScore - a.riskScore).slice(0, 5).map(actor => (
+            {[...threatActors].sort((a, b) => b.riskScore - a.riskScore).slice(0, 5).map(actor => (
               <div key={actor.id} className="flex items-center gap-3 p-3 rounded-lg transition-colors"
                    style={{ background: 'var(--bg-surface)' }}>
                 <div className="w-10 h-10 rounded-lg flex items-center justify-center mono text-xs font-bold"

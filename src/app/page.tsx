@@ -22,9 +22,11 @@ export default function LandingPage() {
           <span className="text-lg font-semibold tracking-tight" style={{ color: 'var(--text-primary)' }}>Flare</span>
         </div>
         <div className="flex items-center gap-6">
-          <a href="#how" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>How It Works</a>
-          <a href="#features" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Features</a>
-          <a href="#market" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Market</a>
+          <div className="hidden md:flex items-center gap-6">
+            <a href="#how" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>How It Works</a>
+            <a href="#features" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Features</a>
+            <a href="#market" className="text-sm transition-colors hover:text-[var(--green)]" style={{ color: 'var(--text-secondary)' }}>Market</a>
+          </div>
           <Link href="/dashboard"
             className="px-4 py-2 rounded-lg mono text-sm font-medium transition-all hover:scale-105"
             style={{ background: 'var(--green)', color: '#000' }}>
@@ -90,7 +92,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           <StepCard step="01" title="Generate" desc="AI creates contextually authentic false credentials, documents, API keys, and data—indistinguishable from your real assets." icon="🧬" color="var(--green)" />
           <StepCard step="02" title="Deploy" desc="Scatter honeytokens across your attack surface: S3 buckets, repos, wikis, .env files, Docker images, shared drives." icon="🎯" color="var(--cyan)" />
           <StepCard step="03" title="Detect" desc="Every honeytoken is uniquely fingerprinted. When accessed, copied, or used, the system captures everything about the accessor." icon="⚡" color="var(--amber)" />
@@ -121,7 +123,7 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <FeatureCard title="8 Token Types" desc="AWS creds, API keys, DB connections, SSH keys, internal docs, source code, email creds, crypto seeds—each AI-generated to match your environment." icon="🔑" />
           <FeatureCard title="MITRE ATT&CK Mapping" desc="Automatically classify threat actor TTPs against the MITRE framework. Build intelligence-grade profiles from deception triggers alone." icon="🗺" />
           <FeatureCard title="Real-Time Attribution" desc="Every trigger is analyzed for infrastructure overlap, behavioral patterns, and temporal correlation to cluster activity into named threat actors." icon="👤" />
@@ -135,7 +137,7 @@ export default function LandingPage() {
       <section className="relative z-10 max-w-5xl mx-auto px-8 py-24">
         <div className="card p-8">
           <h3 className="text-xl font-bold mb-6 text-center tracking-tight">Traditional Defense vs. Flare</h3>
-          <div className="grid grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div className="space-y-4">
               <span className="mono text-xs block pb-2" style={{ color: 'var(--red)', borderBottom: '1px solid var(--border-dim)' }}>TRADITIONAL APPROACH</span>
               {['Place a few static honeypots', 'Wait for attackers to find them', 'Generic fake credentials attackers recognize', 'Alert-only — no intelligence', 'Defensive posture'].map(item => (
@@ -166,13 +168,13 @@ export default function LandingPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-3 gap-6 mb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
           <MarketCard company="Attivo Networks" buyer="SentinelOne" price="$616M" year="2022" />
           <MarketCard company="Illusive Networks" buyer="Proofpoint" price="Undisclosed" year="2024" />
           <MarketCard company="TrapX Security" buyer="Commvault" price="Undisclosed" year="2024" />
         </div>
 
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="card p-5 text-center">
             <div className="text-3xl font-bold mono" style={{ color: 'var(--green)' }}>$2.7B</div>
             <span className="mono text-xs" style={{ color: 'var(--text-dim)' }}>Market Size (2026)</span>
@@ -349,13 +351,13 @@ function TerminalShowcase() {
 
 function GlowOrbs() {
   return (
-    <div className="fixed inset-0 pointer-events-none overflow-hidden">
+    <div className="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true" style={{ willChange: 'transform' }}>
       <div className="absolute -top-40 -right-40 w-[500px] h-[500px] rounded-full opacity-[0.04]"
-           style={{ background: 'radial-gradient(circle, var(--green) 0%, transparent 70%)' }} />
+           style={{ background: 'radial-gradient(circle, #10b981 0%, transparent 70%)' }} />
       <div className="absolute top-1/3 -left-40 w-[400px] h-[400px] rounded-full opacity-[0.03]"
-           style={{ background: 'radial-gradient(circle, var(--cyan) 0%, transparent 70%)' }} />
+           style={{ background: 'radial-gradient(circle, #06b6d4 0%, transparent 70%)' }} />
       <div className="absolute bottom-20 right-1/4 w-[600px] h-[600px] rounded-full opacity-[0.02]"
-           style={{ background: 'radial-gradient(circle, var(--violet) 0%, transparent 70%)' }} />
+           style={{ background: 'radial-gradient(circle, #8b5cf6 0%, transparent 70%)' }} />
     </div>
   )
 }

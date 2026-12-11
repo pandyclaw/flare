@@ -5,8 +5,8 @@ import { threatActors, honeytokens, alerts, timeAgo, statusColor, severityColor,
 import type { ThreatActor } from '@/lib/types'
 
 export default function AttributionPage() {
-  const [selectedActor, setSelectedActor] = useState<ThreatActor>(threatActors[2]) // CRIMSON VIPER (highest risk)
   const sorted = [...threatActors].sort((a, b) => b.riskScore - a.riskScore)
+  const [selectedActor, setSelectedActor] = useState<ThreatActor>(sorted[0])
 
   return (
     <div className="p-6 grid-bg min-h-full space-y-6">
@@ -105,8 +105,8 @@ export default function AttributionPage() {
                 INFRASTRUCTURE
               </h3>
               <div className="space-y-3">
-                {selectedActor.infrastructure.map((infra, i) => (
-                  <div key={i} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--bg-surface)' }}>
+                {selectedActor.infrastructure.map((infra) => (
+                  <div key={infra.ip} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--bg-surface)' }}>
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'var(--red-dim)' }}>
                       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--red)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                         <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
@@ -130,11 +130,11 @@ export default function AttributionPage() {
                 TACTICS, TECHNIQUES & PROCEDURES (MITRE ATT&CK)
               </h3>
               <div className="space-y-2">
-                {selectedActor.ttps.map((ttp, i) => {
+                {selectedActor.ttps.map((ttp) => {
                   const [id, ...nameParts] = ttp.split(' ')
                   const name = nameParts.join(' ')
                   return (
-                    <div key={i} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--bg-surface)' }}>
+                    <div key={ttp} className="flex items-center gap-3 p-3 rounded-lg" style={{ background: 'var(--bg-surface)' }}>
                       <span className="mono text-[11px] px-2 py-1 rounded shrink-0"
                             style={{ background: 'var(--amber-dim)', color: 'var(--amber)' }}>
                         {id}

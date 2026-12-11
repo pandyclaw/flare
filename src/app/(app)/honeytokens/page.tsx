@@ -109,7 +109,7 @@ export default function HoneytokensPage() {
             </div>
             <div className="flex items-center gap-3 mt-3">
               <button onClick={handleGenerate}
-                className="px-4 py-2 rounded-lg mono text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98]"
+                className={`px-4 py-2 rounded-lg mono text-sm font-medium transition-all ${generating ? 'opacity-50 cursor-not-allowed' : 'hover:scale-[1.02] active:scale-[0.98]'}`}
                 style={{ background: 'var(--green)', color: '#000' }}
                 disabled={generating}>
                 {generating ? 'Generating...' : 'Generate Honeytoken'}
@@ -141,7 +141,7 @@ export default function HoneytokensPage() {
       </div>
 
       {/* Token Grid */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         {filtered.map(token => (
           <div key={token.id}
             onClick={() => setSelectedToken(selectedToken?.id === token.id ? null : token)}

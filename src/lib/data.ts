@@ -53,9 +53,8 @@ function fakeEmailCreds(): string {
 }
 
 function fakeCryptoSeed(): string {
-  const words = ['abandon','ability','absent','absorb','abstract','absurd','abuse','access','accident','account','accuse','achieve','acid','acoustic','acquire','across','act','action','actor','actual','adapt','address']
-  const shuffled = [...words].sort(() => Math.random() - 0.5)
-  return `BIP-39 Recovery Phrase (24 words):\n${shuffled.slice(0,12).join(' ')}\n${shuffled.slice(12,24).join(' ')}\n\nWallet: 0x${Array.from({length:40}, () => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('')}`
+  const words = ['abandon','ability','absent','absorb','abstract','absurd','abuse','access','accident','account','accuse','achieve','acid','acoustic','acquire','across','act','action','actor','actual','adapt','address','advance','aerobic']
+  return `BIP-39 Recovery Phrase (24 words):\n${words.slice(0,12).join(' ')}\n${words.slice(12,24).join(' ')}\n\nWallet: 0x7a3b9c4d2e1f0a8b6c5d4e3f2a1b0c9d8e7f6a5b`
 }
 
 const contentGenerators: Record<HoneytokenType, () => string> = {
@@ -127,31 +126,43 @@ const attackerLocations: GeoLocation[] = [
   { country: 'Netherlands', city: 'Amsterdam', lat: 52.37, lng: 4.90 },
 ]
 
-function fingerprint(): string {
-  return 'FLR-' + Array.from({length: 12}, () => '0123456789ABCDEF'[Math.floor(Math.random()*16)]).join('')
+// Seeded PRNG for deterministic data (prevents SSR/CSR hydration mismatch)
+let _seed = 42
+function seededRandom(): number {
+  _seed = (_seed * 16807 + 0) % 2147483647
+  return (_seed - 1) / 2147483646
 }
 
-function uid(): string {
-  return Array.from({length: 8}, () => '0123456789abcdef'[Math.floor(Math.random()*16)]).join('')
+function fingerprint(i: number): string {
+  const hex = '0123456789ABCDEF'
+  return 'FLR-' + Array.from({length: 12}, (_, j) => hex[Math.abs((i * 73 + j * 37) % 16)]).join('')
 }
 
-function daysAgo(n: number): string {
-  const d = new Date()
+function uid(i: number): string {
+  const hex = '0123456789abcdef'
+  return Array.from({length: 8}, (_, j) => hex[Math.abs((i * 59 + j * 41 + 7) % 16)]).join('')
+}
+
+// Fixed reference point so timestamps are stable across SSR/CSR
+const REF_TIME = new Date('2026-12-08T12:00:00Z').getTime()
+
+function daysAgo(n: number, jitter: number = 0): string {
+  const d = new Date(REF_TIME)
   d.setDate(d.getDate() - n)
-  d.setHours(Math.floor(Math.random()*24), Math.floor(Math.random()*60), Math.floor(Math.random()*60))
+  d.setHours(8 + (jitter % 14), (jitter * 7) % 60, (jitter * 13) % 60)
   return d.toISOString()
 }
 
-function hoursAgo(n: number): string {
-  const d = new Date()
-  d.setTime(d.getTime() - n * 3600000 + Math.floor(Math.random() * 3600000))
+function hoursAgo(n: number, jitter: number = 0): string {
+  const d = new Date(REF_TIME)
+  d.setTime(d.getTime() - n * 3600000 + (jitter * 997) % 3600000)
   return d.toISOString()
 }
 
-function randomIp(): string {
+function randomIp(i: number): string {
   const ranges = ['185.220', '45.33', '103.25', '91.108', '194.26', '23.129', '77.247', '209.141', '176.10', '62.210']
-  const r = ranges[Math.floor(Math.random()*ranges.length)]
-  return `${r}.${Math.floor(Math.random()*256)}.${Math.floor(Math.random()*256)}`
+  const r = ranges[i % ranges.length]
+  return `${r}.${(i * 73 + 11) % 256}.${(i * 41 + 23) % 256}`
 }
 
 // ── Honeytokens ──────────────────────────────────────────────────
@@ -184,18 +195,18 @@ const tokenDefs: { type: HoneytokenType; target: DeploymentTarget; targetDetail:
 ]
 
 export const honeytokens: Honeytoken[] = tokenDefs.map((def, i) => ({
-  id: `ht-${uid()}`,
+  id: `ht-${uid(i)}`,
   type: def.type,
   label: def.label,
   content: contentGenerators[def.type](),
-  fingerprint: fingerprint(),
-  createdAt: daysAgo(def.daysOld + 1),
-  deployedAt: daysAgo(def.daysOld),
+  fingerprint: fingerprint(i),
+  createdAt: daysAgo(def.daysOld + 1, i * 3),
+  deployedAt: daysAgo(def.daysOld, i * 5),
   target: def.target,
   targetDetail: def.targetDetail,
   status: def.status,
   triggerCount: def.triggerCount,
-  lastTriggered: def.triggerCount > 0 ? hoursAgo(Math.floor(Math.random() * 72)) : undefined,
+  lastTriggered: def.triggerCount > 0 ? hoursAgo((i * 7 + 3) % 72, i) : undefined,
 }))
 
 // ── Threat Actors ────────────────────────────────────────────────
@@ -320,7 +331,7 @@ const userAgents = [
 const actions: ThreatAction[] = ['access', 'exfiltrate', 'credential_use', 'enumerate', 'lateral_move']
 const severities: AlertSeverity[] = ['critical', 'high', 'medium', 'low']
 
-function actionDetail(action: ThreatAction, tokenType: HoneytokenType): string {
+function actionDetail(action: ThreatAction, tokenType: HoneytokenType, seed: number = 0): string {
   const details: Record<ThreatAction, string[]> = {
     access: ['File accessed via direct URL', 'Credential file read from storage', 'Document downloaded from share', 'Config file retrieved via API'],
     exfiltrate: ['Data copied to external endpoint', 'Bulk download of associated files', 'Credential forwarded to C2 server', 'Document exported via email'],
@@ -329,36 +340,36 @@ function actionDetail(action: ThreatAction, tokenType: HoneytokenType): string {
     lateral_move: ['Credential reuse on internal host', 'Pivot to adjacent subnet', 'Service account impersonation', 'Internal API traversal'],
   }
   const opts = details[action]
-  return opts[Math.floor(Math.random() * opts.length)]
+  return opts[seed % opts.length]
 }
 
 function generateAlerts(count: number): AlertEvent[] {
   const triggered = honeytokens.filter(h => h.status === 'triggered')
   return Array.from({ length: count }, (_, i) => {
-    const token = triggered[Math.floor(Math.random() * triggered.length)]
-    const action = actions[Math.floor(Math.random() * actions.length)]
+    const token = triggered[i % triggered.length]
+    const action = actions[i % actions.length]
     const severity = action === 'credential_use' || action === 'exfiltrate'
-      ? (Math.random() > 0.3 ? 'critical' : 'high')
+      ? (i % 10 > 2 ? 'critical' : 'high')
       : action === 'lateral_move'
         ? 'critical'
-        : severities[Math.floor(Math.random() * severities.length)]
-    const loc = attackerLocations[Math.floor(Math.random() * attackerLocations.length)]
+        : severities[i % severities.length]
+    const loc = attackerLocations[(i * 3 + 1) % attackerLocations.length]
     const actor = threatActors.find(a =>
-      a.tokensTriggered.includes(token.id) && Math.random() > 0.3
+      a.tokensTriggered.includes(token.id) && i % 3 !== 0
     )
 
     return {
-      id: `alert-${uid()}`,
+      id: `alert-${uid(100 + i)}`,
       honeytokenId: token.id,
       honeytokenLabel: token.label,
       honeytokenType: token.type,
-      timestamp: hoursAgo(Math.floor(Math.random() * 168)), // last 7 days
-      sourceIp: randomIp(),
+      timestamp: hoursAgo((i * 13 + 5) % 168, i),
+      sourceIp: randomIp(i),
       location: loc,
-      userAgent: userAgents[Math.floor(Math.random() * userAgents.length)],
+      userAgent: userAgents[i % userAgents.length],
       action,
       severity: severity as AlertSeverity,
-      details: actionDetail(action, token.type),
+      details: actionDetail(action, token.type, i),
       attributedActor: actor?.id,
     }
   }).sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
